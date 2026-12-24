@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#05060f" />
+    <link rel="icon" href="data:," />
+    <title>Nebula Survivor</title>
+  </head>
+  <body>
+    <main id="app">
+      <canvas id="game-canvas" aria-label="Nebula Survivor — mundo aberto em terceira pessoa com portais entre dimensões"></canvas>
+      <div id="vignette" aria-hidden="true"></div>
+      <div id="damage-vignette" aria-hidden="true"></div>
+      <div id="flash" aria-hidden="true"></div>
+      <div id="portal-flash" aria-hidden="true"></div>
+
+      <section id="hud" aria-live="polite">
+        <div class="hud-top">
+          <div class="hud-left">
+            <div id="hp-panel" class="hud-panel hp-panel">
+              <div class="hud-row">
+                <span class="hud-label">Vitalidade</span>
+                <span id="hp-text" class="hud-value">100/100</span>
+              </div>
+              <div class="bar hp-bar"><div id="hp-fill" class="bar-fill hp-fill"></div></div>
+            </div>
+            <div id="weapon-list" class="weapon-list" aria-label="Armas ativas"></div>
+          </div>
+
+          <div class="hud-center">
+            <div id="dimension-pill" class="dimension-pill" title="Dimensão atual">
+              <span class="dimension-orb" aria-hidden="true"></span>
+              <span id="dimension-value">Terra</span>
+            </div>
+            <p class="hud-label">Onda</p>
+            <div class="wave-row"><span id="wave-value">1</span></div>
+            <p id="wave-sub" class="hud-sub">8 ameaças</p>
+            <p class="hud-region">
+              <span id="region-value">Praça do Núcleo</span>
+              <span class="hud-region-sep" aria-hidden="true">·</span>
+              <span id="sanctuary-value">1/6 santuários</span>
+            </p>
+          </div>
+
+          <div class="hud-panel score-panel">
+            <div class="hud-stat">
+              <span class="hud-label">Abates</span>
+              <strong id="kills-value" class="hud-value">0</strong>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-label">Nível</span>
+              <strong id="level-value" class="hud-value">1</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-footer">
+          <div class="hud-bottom">
+            <div class="xp-wrap">
+              <div class="hud-row">
+                <span class="hud-label">Essência estelar</span>
+                <span id="xp-text" class="hud-value small">0/6</span>
+              </div>
+              <div class="bar xp-bar"><div id="xp-fill" class="bar-fill xp-fill"></div></div>
+            </div>
+            <div class="hud-side">
+              <div id="dash-meter" class="dash-meter">
+                <span class="hud-label">Dash</span>
+                <div class="dash-track"><div id="dash-fill" class="dash-fill"></div></div>
+              </div>
+              <button id="pause-button" type="button" aria-label="Pausar jogo" title="Pausar (Esc)">II</button>
+              <div id="timer-value" class="timer">00:00</div>
+            </div>
+          </div>
+
+          <div id="hint">
+            <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ou setas mover</span>
+            <span class="dot"></span>
+            <span><kbd>Espaço</kbd> dash</span>
+            <span class="dot"></span>
+            <span>ataque automático</span>
+            <span class="dot"></span>
+            <span>santuários dão bênçãos</span>
+            <span class="dot"></span>
+            <span>portais trocam de dimensão</span>
+          </div>
+        </div>
+      </section>
+
+      <div id="minimap-wrap" aria-hidden="true">
+        <canvas id="minimap" width="148" height="148"></canvas>
+      </div>
+
+      <div id="banner" aria-live="polite"></div>
+
+      <div id="portal-hint" role="status" aria-live="polite" aria-hidden="true">
+        <span class="portal-hint-icon" aria-hidden="true">◎</span>
+        <span class="portal-hint-text">
+          <strong id="portal-hint-title">Portal</strong>
+          <span id="portal-hint-sub">Entre no círculo para atravessar</span>
+        </span>
+      </div>
+
+      <div id="menu-overlay" class="overlay menu-overlay" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+        <div class="overlay-card menu-card-shell">
+          <p class="menu-kicker">Mundo aberto · 8 regiões · 8 santuários · 6 dimensões</p>
+          <h1 id="menu-title" class="menu-title">Nebula Survivor</h1>
+          <p class="overlay-sub menu-sub">
+            Um mapa gigantesco em terceira pessoa. Escolha seu avatar, atravesse portais entre dimensões,
+            desperte santuários e monte seu arsenal.
+          </p>
+          <div class="menu-section">
+            <p class="menu-section-label">Escolha seu avatar</p>
+            <div id="avatar-cards" class="avatar-cards" role="radiogroup" aria-label="Avatar"></div>
+          </div>
+          <div class="menu-section">
+            <p class="menu-section-label">Dificuldade</p>
+            <div id="difficulty-cards" class="difficulty-cards" role="radiogroup" aria-label="Dificuldade"></div>
+          </div>
+          <div class="menu-actions">
+            <button id="menu-start" class="btn-primary menu-start" type="button">Iniciar jornada <kbd>Enter</kbd></button>
+            <span id="menu-selected-label" class="menu-selected-label">Dificuldade: Deriva · Avatar: Viajante</span>
+          </div>
+          <p class="menu-legend">
+            <kbd>WASD</kbd> / <kbd>setas</kbd> mover <span>·</span> <kbd>Espaço</kbd> dash
+            <span>·</span> ataque automático <span>·</span> <kbd>Esc</kbd> pausa
+          </p>
+        </div>
+      </div>
+
+      <div id="upgrade-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="upgrade-title">
+        <div class="overlay-card upgrade-card-shell">
+          <p class="eyebrow">Nível <span id="upgrade-level">2</span></p>
+          <h2 id="upgrade-title">Escolha uma bênção</h2>
+          <p class="overlay-sub">A escuridão recua por um instante. Aproveite.</p>
+          <div id="upgrade-cards" class="upgrade-cards"></div>
+          <p class="overlay-foot">Clique em um cartão ou pressione <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></p>
+        </div>
+      </div>
+
+      <div id="gameover-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+        <div class="overlay-card gameover-card-shell">
+          <p id="gameover-eyebrow" class="eyebrow danger">Sinal perdido</p>
+          <h2 id="gameover-title">A escuridão venceu</h2>
+          <div id="gameover-stats" class="stats-grid"></div>
+          <div class="overlay-actions">
+            <button id="retry-button" class="btn-primary" type="button">Tentar de novo <kbd>R</kbd></button>
+            <button id="gameover-menu-button" class="btn-ghost" type="button">Trocar dificuldade</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="pause-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+        <div class="overlay-card pause-card-shell">
+          <p class="eyebrow">Pausa</p>
+          <h2 id="pause-title">Respire fundo</h2>
+          <div class="overlay-actions">
+            <button id="resume-button" class="btn-primary" type="button">Continuar <kbd>Esc</kbd></button>
+            <button id="pause-menu-button" class="btn-ghost" type="button">Voltar ao menu</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="touch-controls" aria-hidden="true">
+        <div id="touch-stick"><div id="touch-knob"></div></div>
+        <button id="dash-button" type="button">Dash</button>
+      </div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
